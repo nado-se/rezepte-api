@@ -10,7 +10,29 @@ services:
     ports:
       - "5432:5432"            # localhost:5432 -> Postgres im Container
     volumes:
-      - pgdata:/var/lib/postgresql/data   # Daten überleben down/up
+      - pgdata:/var/lib/postgresql
+      - ./db-init:/docker-entrypoint-initdb.d   # NEU: Schema+Seed beim ersten Start
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+  api:
+    container_name: rezepte-api
+    build: .                 # Image aus deiner Dockerfile bauen
+    restart: always
+    ports:
+      - "3000:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - .env                 # DB_USER / DB_PASSWORD / DB_NAME / DB_PORT laden
+    environment:
+      # Im Compose-Netz wird die DB über den Service-NAMEN "db" erreicht,
+      # nicht über localhost. Überschreibt DB_HOST aus der .env.
+      DB_HOST: db
 
 volumes:
   pgdata:
