@@ -1,7 +1,17 @@
 services:
+  frontend:
+    build: ./frontend
+    container_name: rezepte-frontend
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    depends_on:
+      - api     
   db:
     image: postgres:15
-    container_name: pg-db
+    container_name: rezepte-db
     restart: always
     environment:
       POSTGRES_USER: ${DB_USER}
@@ -19,8 +29,8 @@ services:
       retries: 5
       start_period: 10s
   api:
-    container_name: rezepte-api
-    build: .                 # Image aus deiner Dockerfile bauen
+    container_name: rezepte-backend-api
+    build: ./backend                 # Image aus deiner Dockerfile bauen
     restart: always
     ports:
       - "3000:3000"
