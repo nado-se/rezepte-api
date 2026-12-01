@@ -1,4 +1,11 @@
 services:
+  frontend:
+    build: ./frontend
+    container_name: rezepte-frontend
+    ports:
+      - "5173:5173"
+    depends_on:
+      - api     
   db:
     image: postgres:15
     container_name: pg-db
